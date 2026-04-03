@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bài tập 1: Sản phẩm & Tìm kiếm</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .search-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        .search-box button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        .product-card h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .product-card .price {
+            color: #e67e22;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        .not-found {
+            text-align: center;
+            padding: 40px;
+            color: #e74c3c;
+            font-size: 1.2rem;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Danh sách sản phẩm</h1>
+        <a href="index.html" class="back-link">← Quay lại trang chủ</a>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Tìm kiếm sản phẩm... (không phân biệt hoa/thường)">
+            <button id="searchBtn">🔍 Tìm kiếm</button>
+            <button id="resetBtn">🔄 Hiển thị tất cả</button>
+        </div>
+
+        <div id="productList" class="product-grid"></div>
+
+        <div class="explanation" style="margin-top: 40px; background: #f0f2f5; padding: 20px; border-radius: 12px;">
+            <h3>📝 Giải thích logic tư duy:</h3>
+            <ul>
+                <li><strong>Xử lý input:</strong> Sử dụng <code>.trim().toLowerCase()</code> để chuẩn hóa, tránh khoảng trắng đầu cuối.</li>
+                <li><strong>Chống injection:</strong> Dùng <code>textContent</code> thay vì <code>innerHTML</code> khi hiển thị dữ liệu từ người dùng.</li>
+                <li><strong>Tối ưu tìm kiếm:</strong> Lọc mảng sản phẩm bằng <code>filter()</code>, độ phức tạp O(n) phù hợp với danh sách nhỏ.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "Laptop Dell XPS 13", price: "29.990.000đ", category: "laptop" },
+            { id: 2, name: "iPhone 15 Pro Max", price: "33.990.000đ", category: "phone" },
+            { id: 3, name: "Tai nghe Sony WH-1000XM5", price: "8.990.000đ", category: "accessory" },
+            { id: 4, name: "Bàn phím cơ Logitech MX", price: "2.490.000đ", category: "keyboard" },
+            { id: 5, name: "Chuột không dây Razer", price: "1.290.000đ", category: "mouse" },
+            { id: 6, name: "Màn hình Samsung 27 inch", price: "6.990.000đ", category: "monitor" }
+        ];
+
+        let currentProducts = [...products];
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+
+        function renderProducts(productsToRender) {
+            const container = document.getElementById('productList');
+            if (!productsToRender.length) {
+                container.innerHTML = '<div class="not-found">❌ Không tìm thấy sản phẩm nào! Vui lòng thử lại.</div>';
+                return;
+            }
+            container.innerHTML = productsToRender.map(p => `
+                <div class="product-card">
+                    <h3>${escapeHtml(p.name)}</h3>
+                    <div class="price">💰 ${p.price}</div>
+                    <small>📦 ${p.category}</small>
+                </div>
+            `).join('');
+        }
+
+        function searchProducts(keyword) {
+            const trimmed = keyword.trim();
+            if (trimmed === "") {
+                currentProducts = [...products];
+            } else {
+                const lowerKeyword = trimmed.toLowerCase();
+                currentProducts = products.filter(p => 
+                    p.name.toLowerCase().includes(lowerKeyword)
+                );
+            }
+            renderProducts(currentProducts);
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        searchBtn.addEventListener('click', () => searchProducts(searchInput.value));
+        resetBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            searchProducts('');
+        });
+        searchInput.addEventListener('keyup', (e) => {
+            if (e.key === 'Enter') searchProducts(searchInput.value);
+        });
+
+        renderProducts(products);
+    </script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lý thuyết - Đề thi Web</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .theory-question {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .theory-question h3 {
+            color: #667eea;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: monospace;
+            margin: 15px 0;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: #667eea;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Phần Lý thuyết (40 điểm)</h1>
+        <a href="index.html" class="back-link">← Quay lại trang chủ</a>
+
+        <!-- Câu 1 -->
+        <div class="theory-question">
+            <h3>Câu 1 (10đ): position: absolute vs relative</h3>
+            <p><strong>Giải thích:</strong></p>
+            <ul>
+                <li><code>position: relative</code>: Phần tử được định vị tương đối so với vị trí ban đầu của nó. Các thuộc tính top/left/right/bottom sẽ dịch chuyển nó nhưng vẫn giữ khoảng trống gốc.</li>
+                <li><code>position: absolute</code>: Phần tử bị loại khỏi luồng bố cục thông thường, định vị tương đối với thẻ cha gần nhất có position khác static (thường là relative).</li>
+            </ul>
+            <p><strong>Ví dụ responsive:</strong></p>
+            <div class="code-block">
+                &lt;div style="position: relative; width: 100%;"&gt;<br>
+                &nbsp;&nbsp;&lt;div style="position: absolute; top: 0; right: 0;"&gt;Nổi bật&lt;/div&gt;<br>
+                &lt;/div&gt;
+            </div>
+            <p><strong>Ảnh hưởng hosting:</strong> Cả hai đều hoạt động tốt trên mọi thiết bị nếu dùng % thay vì px. Absolute dễ gây tràn nếu cha không có relative và không dùng media queries.</p>
+        </div>
+
+        <!-- Câu 2 -->
+        <div class="theory-question">
+            <h3>Câu 2 (10đ): Đăng ký domain, cấu hình hosting, DNS</h3>
+            <p><strong>Quy trình:</strong></p>
+            <ol>
+                <li>Mua domain từ nhà cung cấp (Namecheap, GoDaddy, Google Domains)</li>
+                <li>Thuê hosting hoặc dùng GitHub Pages/Netlify (miễn phí)</li>
+                <li>Cấu hình DNS: trỏ domain về IP hosting (dùng A record hoặc CNAME)</li>
+            </ol>
+            <p><strong>Vai trò DNS:</strong> Dịch tên miền (example.com) thành địa chỉ IP để trình duyệt kết nối.</p>
+            <p><strong>Công cụ hỗ trợ:</strong> GitHub Pages (deploy code từ repo), Netlify (drag & drop + auto SSL).</p>
+            <p><strong>Rủi ro bảo mật:</strong> Nếu cấu hình sai DNS có thể dẫn đến <em>DNS hijacking</em> hoặc lộ thông tin server.</p>
+        </div>
+
+        <!-- Câu 3 -->
+        <div class="theory-question">
+            <h3>Câu 3 (10đ): let, const, var - scope & hoisting</h3>
+            <p><strong>So sánh:</strong></p>
+            <ul>
+                <li><code>var</code>: function-scoped, được hoisting lên đầu scope, có thể gán lại.</li>
+                <li><code>let</code>: block-scoped, hoisting nhưng không được truy cập trước khi khai báo (Temporal Dead Zone).</li>
+                <li><code>const</code>: block-scoped, không thể gán lại, phải khởi tạo ngay.</li>
+            </ul>
+            <p><strong>Ví dụ lỗi thường gặp:</strong></p>
+            <div class="code-block">
+                console.log(x); // undefined (var)<br>
+                var x = 5;<br>
+                console.log(y); // ReferenceError (let - TDZ)<br>
+                let y = 10;
+            </div>
+            <p><strong>Debug với Chrome DevTools:</strong> Dùng breakpoint, watch variables, và kiểm tra Scope trong tab Sources.</p>
+        </div>
+
+        <!-- Câu 4 -->
+        <div class="theory-question">
+            <h3>Câu 4 (10đ): Event Delegation</h3>
+            <p><strong>Khái niệm:</strong> Kỹ thuật gắn một sự kiện lên phần tử cha thay vì từng phần tử con, lợi dụng cơ chế bubbling để xử lý sự kiện cho các con (kể cả con được thêm động sau).</p>
+            <p><strong>Ví dụ dynamic list:</strong></p>
+            <div class="code-block">
+                document.getElementById('parentList').addEventListener('click', (e) => {<br>
+                &nbsp;&nbsp;if(e.target && e.target.matches('li.item')) {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;console.log('Clicked:', e.target.textContent);<br>
+                &nbsp;&nbsp;}<br>
+                });
+            </div>
+            <p><strong>Lợi ích:</strong> Giảm bộ nhớ, hoạt động với phần tử thêm sau, code gọn hơn, dễ bảo trì.</p>
+        </div>
+
+        <footer>
+            <p>© 2026 - Nguyễn Văn Kiệt - Hoàn thành phần Lý thuyết Đề thi số 1</p>
+        </footer>
+    </div>
+</body>
+</html>
